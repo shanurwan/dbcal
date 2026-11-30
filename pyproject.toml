@@ -1,0 +1,22 @@
+[project]
+name = "dbcal"
+version = "0.1.0"
+description = "Trading calendars keyed by Databento dataset code, checked against Databento's status feed"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0"]
+
+[project.optional-dependencies]
+verify = ["databento>=0.91.0", "pandas_market_calendars"]
+test = ["pytest", "exchange_calendars"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["dbcal"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

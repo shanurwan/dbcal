@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dbcal · trading calendars for Databento datasets</title>
+<meta name="description" content="Session times, holidays and trade dates for Databento datasets, checked against Databento's own status feed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>dbcal</h1>
+  <p class="lede">Trading calendars keyed by Databento dataset code: which trade date a timestamp belongs to, when each session opens and closes in UTC, and every holiday and early close. Checked against Databento's own <code>status</code> and <code>statistics</code> data.</p>
+</header>
+
+<main class="wrap">
+  <section class="card" id="tool">
+    <div class="row">
+      <label>Dataset
+        <select id="dataset"></select>
+      </label>
+      <p id="covers" class="muted"></p>
+    </div>
+
+    <h2>Which trade date?</h2>
+    <form id="lookup" class="row">
+      <input id="ts" type="text" spellcheck="false" autocomplete="off"
+             placeholder="2025-11-27 15:00 (UTC), 2025-11-27T09:00-06:00, or ts_event in ns">
+      <button type="submit">Look up</button>
+    </form>
+    <div id="answer" class="answer" aria-live="polite"></div>
+    <p class="examples">Try: <button class="link" data-ex="GLBX.MDP3|2025-11-27 15:00">CME on Thanksgiving</button>
+      <button class="link" data-ex="GLBX.MDP3|1736431200000000000">CME on 9 Jan 2025</button>
+      <button class="link" data-ex="XOSE.ITCH|2026-11-23 01:00">Osaka on a Japanese holiday</button>
+      <button class="link" data-ex="XHKF.OMDD|2026-12-22 10:00">HKEX after-hours</button></p>
+
+    <h2>Sessions on a trade date</h2>
+    <div class="row">
+      <button id="prev" aria-label="Previous day">←</button>
+      <input id="date" type="date">
+      <button id="next" aria-label="Next day">→</button>
+      <span id="daybadge" class="badge"></span>
+    </div>
+    <div id="daynote" class="muted"></div>
+    <div class="scroll"><table id="sessions">
+      <thead><tr><th>Session</th><th>Exchange time</th><th>UTC</th><th id="yourtz">Your time</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p id="window" class="mono small"></p>
+
+    <h2>Month</h2>
+    <div class="row"><button id="mprev" aria-label="Previous month">←</button><strong id="mlabel"></strong><button id="mnext" aria-label="Next month">→</button></div>
+    <div id="month" class="month"></div>
+    <div class="legend"><span class="k regular"></span>regular <span class="k early"></span>early close <span class="k halt"></span>open part of the day, counts toward next trade date <span class="k closed"></span>closed</div>
+
+    <details id="notes"><summary>Notes and sources for this dataset</summary><ul id="notelist"></ul><ul id="srclist"></ul></details>
+    <p class="small"><a id="csv" href="#">Download every session as CSV</a></p>
+  </section>
+
+  <section class="card" id="checked">
+    <h2>Checked against Databento data</h2>
+    <div id="checks" class="grid"></div>
+    <h3>Unscheduled interruptions found (CME equity index)</h3>
+    <p class="muted small">Stops the status feed marks as not scheduled, longer than one minute. Shorter price-limit pauses are counted but not listed.</p>
+    <div class="scroll"><table id="gaps"><thead><tr><th>Halted (UTC)</th><th>Resumed (UTC)</th><th>Length</th><th>Reason</th><th>Trade date</th></tr></thead><tbody></tbody></table></div>
+    <h3>Where pandas_market_calendars differs (CME_Equity, 5.7.0)</h3>
+    <p class="muted small">Same dates, compared with what Databento's settlement prices and status feed show. Its holiday sessions are dated on the holiday itself; CME publishes no settlement for those dates.</p>
+    <div class="scroll"><table id="prior"><thead><tr><th>Date</th><th>pandas_market_calendars</th><th>Databento data</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>From Python</h2>
+<pre><code>import databento as db, dbcal
+from datetime import date
+
+cal = dbcal.get("GLBX.MDP3")
+start, end = cal.window(date(2025, 11, 28))   # both Thanksgiving sessions, in UTC
+df = db.Historical().timeseries.get_range(
+    dataset="GLBX.MDP3", schema="ohlcv-1m", symbols=["ES.c.0"],
+    stype_in="continuous", start=start, end=end).to_df()
+
+df["trade_date"] = cal.trade_date(df.index)        # exchange trade date per row
+daily = dbcal.session_bars(df, cal)                 # daily bars cut at the session, not 00:00 UTC
+print(cal.explain("2025-11-27 15:00"))</code></pre>
+  </section>
+</main>
+
+<footer class="wrap small muted">
+  <p>Built on the same idea as <a href="https://github.com/gerrymanoim/exchange_calendars">exchange_calendars</a> and <a href="https://github.com/rsheftel/pandas_market_calendars">pandas_market_calendars</a>, which cover far more exchanges; dbcal adds Databento dataset codes, trade dates for sessions that span UTC days, and checks against Databento's own feed. US equity holidays agree with both libraries for 2025–2027.</p>
+  <p>Independent project, not affiliated with Databento. Exchange hours change; check the exchange before trading. By Wan Nur Shafiqah.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
