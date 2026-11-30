@@ -133,11 +133,16 @@ function selectDataset(c) {
 function renderChecks() {
   const g = VER["GLBX.MDP3"], x = VER["XNAS.ITCH"];
   const n = (v) => v.toLocaleString("en-US");
+  const others = (g.products || []).filter((p) => p.product !== "ES");
+  const okAll = others.every((p) => p.sessions_matched === p.sessions_checked && !p.unexpected_windows && !p.trade_date_mismatches);
+  const late = others.filter((p) => p.delayed_opens).map((p) => p.product).join(" and ");
+  const apac = VER.APAC || {};
+  const apacDiff = Object.values(apac).reduce((a, v) => a + v.differences, 0);
   $("#checks").innerHTML = `
-    <div class="stat"><div class="n">${n(g.sessions_matched)} / ${n(g.sessions_checked)}</div><div class="l">CME equity index sessions match the ES status feed to the second, ${g.from} to ${g.to}, including ${g.special_days_checked.length} holidays, halts and early closes. ${g.unexpected_windows} trading windows the calendar doesn't know about.</div></div>
-    <div class="stat"><div class="n">${n(g.trade_dates_checked)} / ${n(g.trade_dates_checked)}</div><div class="l">CME trade dates match the dates with an ES settlement price: ${g.trade_date_mismatches} extra, ${g.trade_date_mismatches} missing.</div></div>
+    <div class="stat"><div class="n">${n(g.sessions_matched)} / ${n(g.sessions_checked)}</div><div class="l">CME equity index sessions match the ES status feed to the second, ${g.from} to ${g.to}, including ${g.special_days_checked.length} holidays, halts and early closes. ${g.unexpected_windows} trading windows the calendar doesn't know about.${others.length && okAll ? ` Same for ${others.map((p) => p.product).join(", ")}${late ? ` (${late} opened 2 minutes late on 2 Apr 2025; the feed gives a market event as the reason)` : ""}.` : others.length ? " Other products: see verification.json." : ""}</div></div>
+    <div class="stat"><div class="n">${n(g.trade_dates_checked - g.trade_date_mismatches)} / ${n(g.trade_dates_checked)}</div><div class="l">CME trade dates match the dates with an ES settlement price (${g.trade_date_mismatches} differences).${others.length && okAll ? ` Same for ${others.map((p) => p.product).join(", ")}.` : ""}</div></div>
     <div class="stat"><div class="n">${n(x.matched)} / ${n(x.checks)}</div><div class="l">Nasdaq checks pass against the AAPL status feed, ${x.from} to ${x.to}: pre-market and regular opens, ${x.special_days_checked.length} holidays and early closes.</div></div>
-    <div class="stat"><div class="n wait">Waiting for launch</div><div class="l">JPX (XTKS, XOSE, XTKT) and HKEX (XHKG, XHKF) are announced but not live; the same checks will run on their status data on day one.</div></div>`;
+    <div class="stat"><div class="n wait">Not live yet</div><div class="l">JPX (XTKS, XOSE, XTKT) and HKEX (XHKG, XHKF) are announced. ${apac.XTKS ? `Their trade dates and half days agree with exchange_calendars for ${apac.XTKS.from.slice(0, 4)}–${apac.XTKS.to.slice(0, 4)} (${apacDiff} differences). ` : ""}The status-feed checks will run once they launch.</div></div>`;
   $("#gaps tbody").innerHTML = g.interruptions.filter((i) => i.minutes >= 1).map((i) => `<tr>
       <td class="t">${i.halted.replace("T", " ").replace("Z", "")}</td><td class="t">${i.resumed.replace("T", " ").replace("Z", "")}</td>
       <td>${i.minutes >= 60 ? (i.minutes / 60).toFixed(1) + " h" : i.minutes + " min"}</td><td>${esc(i.reason)}</td>
@@ -171,4 +176,5 @@ async function main() {
     if (go) { const [c, d] = go.split("|"); selectDataset(c); showDay(d); $("#tool").scrollIntoView({ behavior: "smooth" }); }
   });
 }
-main();
+if (typeof document !== "undefined") main();
+if (typeof module !== "undefined") module.exports = { parseTs, findSpan, dayType };

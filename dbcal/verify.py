@@ -25,6 +25,7 @@ ACTION = {0: "none", 1: "pre-open", 2: "pre-cross", 3: "quoting", 4: "cross", 5:
 REASON = {0: "none", 1: "scheduled", 2: "surveillance intervention", 3: "market event",
           4: "instrument activation", 5: "instrument expiration", 6: "recovery in progress"}
 TOL = pd.Timedelta(seconds=1)
+MAX_DELAY = pd.Timedelta(minutes=30)   # longest late open accepted when the feed gives a non-scheduled reason
 
 
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -45,7 +46,7 @@ def observed_windows(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     x = _clean(df)
     x = x[x.is_trading.isin(["Y", "N"])]
     state: dict[int, bool] = {}
-    n, start, stop = 0, None, None
+    n, start, stop, start_reason = 0, None, None, 1
     windows, gaps = [], []
     for r in x.itertuples():
         y = r.is_trading == "Y"
@@ -55,18 +56,20 @@ def observed_windows(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         n += 1 if y else -1
         if y and n == 1:
             if start is None:
-                start = r.ts_event
+                start, start_reason = r.ts_event, r.reason
             elif stop is not None:          # resuming after an interruption
                 gaps.append({"halted": stop[0], "resumed": r.ts_event, "reason": REASON.get(stop[1], stop[1]),
                              "action": ACTION.get(stop[2], stop[2])})
             stop = None
         elif not y and n == 0:
             if r.reason == 1:               # scheduled: the window ends here
-                windows.append({"start": start, "end": r.ts_event, "end_action": ACTION.get(r.action, r.action)})
+                windows.append({"start": start, "end": r.ts_event, "end_action": ACTION.get(r.action, r.action),
+                                "start_reason": start_reason})
                 start, stop = None, None
             else:
                 stop = (r.ts_event, r.reason, r.action)
-    return pd.DataFrame(windows), pd.DataFrame(gaps, columns=["halted", "resumed", "reason", "action"])
+    return (pd.DataFrame(windows, columns=["start", "end", "end_action", "start_reason"]),
+            pd.DataFrame(gaps, columns=["halted", "resumed", "reason", "action"]))
 
 
 def check_windows(cal: Calendar, status_df: pd.DataFrame) -> dict:
@@ -74,15 +77,26 @@ def check_windows(cal: Calendar, status_df: pd.DataFrame) -> dict:
     obs, gaps = observed_windows(status_df)
     lo, hi = obs.start.min(), obs.end.max()
     exp = [s for d in cal.trade_dates(lo.date(), hi.date()) for s in cal.spans(d, trading_only=True)
-           if lo - TOL <= s.start < hi]
-    rows, used = [], set()
+           if lo - MAX_DELAY <= s.start < hi]   # a late first open still counts
+    rows, used, late = [], set(), []
     for s in exp:
         m = obs[((obs.start - s.start).abs() <= TOL) & ((obs.end - s.end).abs() <= TOL)]
-        ok = len(m) == 1
+        ok, note = len(m) == 1, ""
+        if not ok:
+            # A late open that the feed itself attributes to a non-scheduled reason (e.g. price limits
+            # at the open) is an interruption, not a schedule difference. The close must still match.
+            m = obs[((obs.end - s.end).abs() <= TOL) & (obs.start > s.start) & (obs.start - s.start <= MAX_DELAY)
+                    & (obs.start_reason != 1)]
+            if len(m) == 1:
+                ok, note = True, "opened late: " + REASON.get(m.start_reason.iloc[0], m.start_reason.iloc[0])
+                late.append({"halted": s.start, "resumed": m.start.iloc[0], "reason": REASON.get(m.start_reason.iloc[0]),
+                             "action": "delayed open"})
         if ok:
             used.add(m.index[0])
         rows.append({"trade_date": s.trade_date, "session": s.name, "expected_start": s.start, "expected_end": s.end,
-                     "ok": ok, "observed": "" if ok else _near(obs, s.start, s.end)})
+                     "ok": ok, "observed": note if ok else _near(obs, s.start, s.end)})
+    if late:
+        gaps = pd.concat([gaps, pd.DataFrame(late)], ignore_index=True).sort_values("halted", ignore_index=True)
     extra = obs.drop(index=list(used))
     spans = pd.DataFrame(rows)
     if len(gaps):

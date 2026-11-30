@@ -11,8 +11,8 @@ import dbcal  # noqa: E402
 OUT = pathlib.Path("site/data")
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(dest: pathlib.Path = OUT) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
     out = {}
     for code in dbcal.datasets():
         cal = dbcal.get(code)
@@ -26,7 +26,7 @@ def main() -> None:
         df = cal.sessions(cal.first, cal.last)
         csv = df.assign(start_utc=df.start_utc.dt.strftime("%Y-%m-%dT%H:%M:%SZ"), end_utc=df.end_utc.dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         start_local=df.start_local.dt.strftime("%Y-%m-%dT%H:%M:%S%z"), end_local=df.end_local.dt.strftime("%Y-%m-%dT%H:%M:%S%z"))
-        csv.to_csv(OUT / f"{code}.csv", index=False)
+        csv.to_csv(dest / f"{code}.csv", index=False)
         out[code] = {
             "name": cal.name, "tz": cal.tz, "covers": cal.covers, "notes": list(cal.notes), "sources": list(cal.sources),
             "first": cal.first.isoformat(), "last": cal.last.isoformat(), "live": cal.live,
@@ -35,7 +35,7 @@ def main() -> None:
             "names": names, "spans": spans,
         }
         print(code, len(spans), "spans")
-    (OUT / "calendars.json").write_text(json.dumps(out, separators=(",", ":")))
+    (dest / "calendars.json").write_text(json.dumps(out, separators=(",", ":")))
 
 
 if __name__ == "__main__":

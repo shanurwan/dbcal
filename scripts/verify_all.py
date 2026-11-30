@@ -2,7 +2,7 @@
 
     DATABENTO_API_KEY=... python scripts/verify_all.py
 
-Downloads (cached in data/, about $0.05 in total at list prices) and prints the cost first.
+Downloads (cached in data/, about $0.25 in total at list prices) and prints the cost first.
 Only summaries derived from the data are written; raw records stay in data/ (not committed).
 """
 from __future__ import annotations
@@ -23,11 +23,10 @@ START, END = "2025-01-01", "2026-11-28"
 DATA = pathlib.Path("data")
 OUT = pathlib.Path("site/data/verification.json")
 
-FETCH = [
-    ("glbx_es_status", "GLBX.MDP3", "status", ["ES.FUT"], "parent"),
-    ("glbx_esc0_statistics", "GLBX.MDP3", "statistics", ["ES.c.0"], "continuous"),
-    ("xnas_aapl_status", "XNAS.ITCH", "status", ["AAPL"], "raw_symbol"),
-]
+CME_PRODUCTS = ["ES", "NQ", "RTY", "YM"]      # the micros (MES, MNQ, M2K, MYM) share these hours
+FETCH = [(f"glbx_{p.lower()}_status", "GLBX.MDP3", "status", [f"{p}.FUT"], "parent") for p in CME_PRODUCTS]
+FETCH += [(f"glbx_{p.lower()}c0_statistics", "GLBX.MDP3", "statistics", [f"{p}.c.0"], "continuous") for p in CME_PRODUCTS]
+FETCH += [("xnas_aapl_status", "XNAS.ITCH", "status", ["AAPL"], "raw_symbol")]
 
 
 def fetch() -> dict[str, pathlib.Path]:
@@ -79,21 +78,36 @@ def _ours(cal, d) -> str:
     return f"trades count toward {cal.next_trade_date(d):%a %Y-%m-%d}"
 
 
+def load(path: pathlib.Path, **kw) -> pd.DataFrame:
+    return db.DBNStore.from_file(path).to_df(**kw)
+
+
 def main() -> None:
     p = fetch()
     g, x = dbcal.get("GLBX.MDP3"), dbcal.get("XNAS.ITCH")
-    st = db.DBNStore.from_file(p["glbx_es_status"]).to_df(map_symbols=True)
-    w = verify.check_windows(g, st)
-    windows, _ = verify.observed_windows(st)
-    stats = db.DBNStore.from_file(p["glbx_esc0_statistics"]).to_df(map_symbols=False)
-    s = verify.check_settlements(g, stats)
+
+    products = []
+    for prod in CME_PRODUCTS:
+        st = load(p[f"glbx_{prod.lower()}_status"], map_symbols=True)
+        w = verify.check_windows(g, st)
+        s = verify.check_settlements(g, load(p[f"glbx_{prod.lower()}c0_statistics"], map_symbols=False))
+        products.append({"product": prod, "w": w, "s": s, "status": st})
+        print(f"{prod}: sessions {w['spans'].ok.sum()}/{len(w['spans'])}, unexpected {len(w['unexpected_windows'])}, "
+              f"trade dates {s['trade_dates']} (mismatches {len(s['settled_not_in_calendar']) + len(s['in_calendar_not_settled'])}), "
+              f"interruptions {len(w['interruptions'])}")
+
+    es = products[0]
+    w, s = es["w"], es["s"]
+    windows, _ = verify.observed_windows(es["status"])
+    stats = load(p["glbx_esc0_statistics"], map_symbols=False)
     settled = {pd.Timestamp(t).date() for t in stats.reset_index().query("stat_type == 3").ts_ref}
-    a = db.DBNStore.from_file(p["xnas_aapl_status"]).to_df()
+    a = load(p["xnas_aapl_status"])
     o = verify.check_opens(x, a, {1: "pre-market", 7: "regular"})
     c = o["checks"]
 
     sp, gaps = w["spans"], w["interruptions"]
     gaps = gaps.assign(minutes=((gaps.resumed - gaps.halted).dt.total_seconds() / 60).round(1))
+    mism = lambda s: len(s["settled_not_in_calendar"]) + len(s["in_calendar_not_settled"])  # noqa: E731
     result = {
         "generated": dt.date.today().isoformat(),
         "GLBX.MDP3": {
@@ -102,11 +116,17 @@ def main() -> None:
             "sessions_checked": int(len(sp)), "sessions_matched": int(sp.ok.sum()),
             "unexpected_windows": int(len(w["unexpected_windows"])),
             "trade_dates_checked": s["trade_dates"],
-            "trade_date_mismatches": len(s["settled_not_in_calendar"]) + len(s["in_calendar_not_settled"]),
+            "trade_date_mismatches": mism(s),
+            "products": [{"product": q["product"], "sessions_checked": int(len(q["w"]["spans"])),
+                          "sessions_matched": int(q["w"]["spans"].ok.sum()),
+                          "unexpected_windows": int(len(q["w"]["unexpected_windows"])),
+                          "trade_dates_checked": q["s"]["trade_dates"], "trade_date_mismatches": mism(q["s"]),
+                          "delayed_opens": int(q["w"]["spans"].observed.str.startswith("opened late").sum()),
+                          "interruptions": int(len(q["w"]["interruptions"]))} for q in products],
             "special_days_checked": [{"date": str(d), "name": v.name, "kind": v.kind, "time": v.time.strftime("%H:%M") if v.time else ""}
                                      for d, v in sorted(g.days.items()) if dt.date(2025, 1, 2) <= d <= dt.date(2026, 11, 26)],
             "interruptions": [{"halted": ts(r.halted), "resumed": ts(r.resumed), "minutes": r.minutes,
-                               "reason": r.reason, "trade_date": str(pd.Timestamp(r.trade_date).date())}
+                               "reason": r.reason, "action": r.action, "trade_date": str(pd.Timestamp(r.trade_date).date())}
                               for r in gaps.itertuples()],
             "prior_art": prior_art_cme(g, settled, windows),
         },
@@ -118,13 +138,33 @@ def main() -> None:
             "special_days_checked": [{"date": str(d), "name": v.name, "kind": v.kind}
                                      for d, v in sorted(x.days.items()) if o["from"] <= d <= o["to"]],
         },
+        "APAC": apac_crosscheck(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=1))
-    print(f"GLBX sessions {sp.ok.sum()}/{len(sp)}, trade dates {s['trade_dates']} "
-          f"(mismatches {result['GLBX.MDP3']['trade_date_mismatches']}), interruptions {len(gaps)}, "
-          f"prior-art differences {len(result['GLBX.MDP3']['prior_art'])}")
-    print(f"XNAS checks {c.ok.sum()}/{len(c)}")
+    bad = [q["product"] for q in products if q["w"]["spans"].ok.sum() != len(q["w"]["spans"])
+           or len(q["w"]["unexpected_windows"]) or mism(q["s"])]
+    print(f"prior-art differences {len(result['GLBX.MDP3']['prior_art'])}; XNAS checks {c.ok.sum()}/{len(c)}; "
+          f"APAC {result['APAC']}")
+    if bad or c.ok.sum() != len(c):
+        sys.exit(f"mismatches: {bad or 'XNAS'}")
+
+
+def apac_crosscheck() -> dict:
+    """The APAC datasets are not live yet: compare their trade dates and half days with exchange_calendars."""
+    import exchange_calendars as xc
+    out = {}
+    for code, ds in [("XTKS", "XTKS.FLEX"), ("XHKG", "XHKG.OMDC")]:
+        cal = dbcal.get(ds)
+        x = xc.get_calendar(code, start=str(cal.first), end=str(cal.last))
+        theirs = {d.date() for d in x.sessions}
+        ours = set(cal.trade_dates(cal.first, x.last_session.date()))
+        early = {d.date() for d in x.early_closes}
+        our_early = {d for d, v in cal.days.items() if v.kind == "early close" and cal.first <= d <= x.last_session.date()}
+        out[code] = {"datasets": [k for k in dbcal.datasets() if dbcal.get(k).days is cal.days],
+                     "from": str(cal.first), "to": str(x.last_session.date()), "trade_dates": len(ours),
+                     "differences": len(theirs ^ ours) + len(early ^ our_early), "half_days": len(our_early)}
+    return out
 
 
 if __name__ == "__main__":

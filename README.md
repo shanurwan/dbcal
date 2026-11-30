@@ -11,18 +11,20 @@ Databento timestamps and `ohlcv-1d` bars use UTC days, but most exchanges don't:
 
 ## Checked against Databento data
 
-`scripts/verify_all.py` downloads status and statistics data (about $0.05 at list prices) and compares it with the calendars. Results for 2025-01-01 to 2026-11-27:
+`scripts/verify_all.py` downloads status and statistics data (about $0.25 at list prices) and compares it with the calendars. Results for 2025-01-01 to 2026-11-27:
 
 | Dataset | Check | Result |
 |---|---|---|
-| GLBX.MDP3 | Every scheduled session open and close in the ES status feed (all outrights), to the second | 494 / 494 |
-| GLBX.MDP3 | Trading windows in the feed that the calendar doesn't have | 0 |
-| GLBX.MDP3 | Trade dates vs dates with an ES settlement price (statistics, `stat_type` 3) | 477 / 477, none extra or missing |
+| GLBX.MDP3 | Every scheduled session open and close in the ES, NQ, RTY and YM status feeds (all outrights), to the second | 494 / 494 for each |
+| GLBX.MDP3 | Trading windows in those feeds that the calendar doesn't have | 0 |
+| GLBX.MDP3 | Trade dates vs dates with a settlement price (statistics, `stat_type` 3), ES, NQ, RTY and YM | 477 / 477 for each, none extra or missing |
 | XNAS.ITCH | Pre-market and regular opens, holidays with no activity, early-close events (AAPL status) | 1,022 / 1,022 |
 
-Stops the feed does not mark as scheduled are reported as interruptions, not errors. There were 50 for CME equity index futures, most of them price-limit pauses of about 10 seconds. The longest was the CME outage of 28 Nov 2025: a surveillance halt at 02:44 UTC, with trading resuming at 13:30 UTC (10.8 hours).
+Stops the feed does not mark as scheduled are reported as interruptions, not errors. There were 50 in ES, most of them price-limit pauses of about 10 seconds. The longest was the CME outage of 28 Nov 2025: a surveillance halt at 02:44 UTC, with trading resuming at 13:30 UTC (10.8 hours).
 
-The XTKS, XOSE, XTKT, XHKG and XHKF datasets are not on Databento yet. Their schedules come from the exchanges' own pages (linked in each calendar's `sources`), and the same checks can run on their status data once they are live.
+One open was late. On 2 April 2025, the evening of the US tariff announcement, NQ and RTY stayed in pre-open until 17:02 CT, and the feed gives the reason as a market event, not the schedule. ES and YM opened at 17:00. The verifier counts a late open as an interruption only when the feed gives a non-scheduled reason and the session's close still matches; otherwise it is a mismatch.
+
+The XTKS, XOSE, XTKT, XHKG and XHKF datasets are not on Databento yet. Their schedules come from the exchanges' own pages (linked in each calendar's `sources`). Their trade dates and half days for 2026–2027 agree with exchange_calendars' XTKS and XHKG calendars on every date, and the status-feed checks above can run on them once they are live.
 
 ### Compared with existing libraries
 
@@ -71,7 +73,7 @@ print(cal.explain("2025-11-27 15:00"))
 | XHKG.OMDC | HKEX securities market |
 | XHKF.OMDD | HKEX index futures, including after-hours (T+1) trading |
 
-Each calendar's `notes` say what is not modelled (for example product-specific hours and expiry-day hours). The 2027 CME holidays follow CME's usual pattern and are marked as projected until CME publishes them.
+Each calendar's `notes` say what is not modelled (for example product-specific hours and expiry-day hours). The 2027 CME holidays were checked against CME's holiday trading-hours tables.
 
 ## Web page
 
@@ -83,7 +85,7 @@ python scripts/verify_all.py      # verification.json, needs DATABENTO_API_KEY
 python -m http.server -d site
 ```
 
-Only results derived from the data are written to `site/data`. Raw Databento data stays in `data/`, which is not committed.
+Only results derived from the data are written to `site/data`. Raw Databento data stays in `data/`, which is not committed. `.github/workflows/pages.yml` publishes `site/` to GitHub Pages.
 
 ## Tests
 
@@ -92,6 +94,12 @@ pip install -e ".[test]"
 pytest
 ```
 
-The tests run offline and cover CME holiday sessions, DST, the Carter mourning day, Osaka holiday trading, HKEX after-hours trading after a half day, agreement with exchange_calendars, and the verifier on synthetic status records.
+The tests run offline. They cover:
+
+- CME holiday sessions, DST, the Carter mourning day, Osaka holiday trading and HKEX after-hours trading after a half day
+- properties every calendar must hold on every date: sessions never overlap, each session maps back to its own trade date, the next and previous trade dates agree, early closes end earlier than regular days
+- agreement with exchange_calendars
+- the verifier, on synthetic status records
+- the web page: its lookup code gives the same trade date as the Python package for random timestamps and every session boundary (needs Node), and `site/data` matches the calendars
 
 Not affiliated with Databento. Exchange hours change, so check the exchange before trading.

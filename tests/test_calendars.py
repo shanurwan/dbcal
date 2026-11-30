@@ -158,3 +158,19 @@ def test_verify_flags_wrong_close():
     r = verify.check_windows(dbcal.get("GLBX.MDP3"), st)
     assert not r["spans"].ok.any()
     assert len(r["unexpected_windows"]) == 1
+
+
+def test_verify_late_open_for_market_event_is_an_interruption():
+    # 2 Apr 2025: NQ and RTY held in pre-open until 17:02 CT, reason "market event"
+    st = _status([("2025-11-24 23:02", 1, 7, 3, "Y"), ("2025-11-25 22:00", 1, 12, 1, "N")])
+    r = verify.check_windows(dbcal.get("GLBX.MDP3"), st)
+    assert r["spans"].ok.all() and r["spans"].observed.iloc[0] == "opened late: market event"
+    assert len(r["unexpected_windows"]) == 0
+    i = r["interruptions"].iloc[0]
+    assert i.action == "delayed open" and i.resumed - i.halted == pd.Timedelta(minutes=2)
+
+
+def test_verify_late_scheduled_open_is_a_mismatch():
+    st = _status([("2025-11-24 23:02", 1, 7, 1, "Y"), ("2025-11-25 22:00", 1, 12, 1, "N")])
+    r = verify.check_windows(dbcal.get("GLBX.MDP3"), st)
+    assert not r["spans"].ok.any()

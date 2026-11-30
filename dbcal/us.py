@@ -75,6 +75,8 @@ class XNAS(Calendar):
 
 
 # CME Globex equity index futures (ES, NQ, RTY, YM and micros).
+# 2025-2026 checked against Databento status and settlement data; 2027 against CME's
+# holiday trading-hours tables (cmegroup.com/trading-hours.html, read 2026-12-01).
 # "halt": Globex opens the evening before and halts at `time` CT; those trades, and the
 # session that reopens at 17:00 CT, count toward the next trade date.
 CME_EQUITY_DAYS = {
@@ -106,20 +108,17 @@ CME_EQUITY_DAYS = {
     D(2026, 11, 27): Day("Day after Thanksgiving", "early close", T(12, 15)),
     D(2026, 12, 24): Day("Christmas Eve", "early close", T(12, 15)),
     D(2026, 12, 25): Day("Christmas Day", "closed"),
-}
-_P = "Projected from CME's usual holiday pattern; confirm against CME's holiday calendar."
-CME_EQUITY_DAYS |= {
-    D(2027, 1, 1): Day("New Year's Day", "closed", note=_P),
-    D(2027, 1, 18): Day("Martin Luther King Jr. Day", "halt", T(12, 0), _P),
-    D(2027, 2, 15): Day("Washington's Birthday", "halt", T(12, 0), _P),
-    D(2027, 3, 26): Day("Good Friday", "closed", note=_P),
-    D(2027, 5, 31): Day("Memorial Day", "halt", T(12, 0), _P),
-    D(2027, 6, 18): Day("Juneteenth (observed)", "halt", T(12, 0), _P),
-    D(2027, 7, 5): Day("Independence Day (observed)", "halt", T(12, 0), _P),
-    D(2027, 9, 6): Day("Labor Day", "halt", T(12, 0), _P),
-    D(2027, 11, 25): Day("Thanksgiving Day", "halt", T(12, 0), _P),
-    D(2027, 11, 26): Day("Day after Thanksgiving", "early close", T(12, 15), _P),
-    D(2027, 12, 24): Day("Christmas Day (observed)", "closed", note=_P),
+    D(2027, 1, 1): Day("New Year's Day", "closed"),
+    D(2027, 1, 18): Day("Martin Luther King Jr. Day", "halt", T(12, 0)),
+    D(2027, 2, 15): Day("Washington's Birthday", "halt", T(12, 0)),
+    D(2027, 3, 26): Day("Good Friday", "closed"),
+    D(2027, 5, 31): Day("Memorial Day", "halt", T(12, 0)),
+    D(2027, 6, 18): Day("Juneteenth (observed)", "halt", T(12, 0)),
+    D(2027, 7, 5): Day("Independence Day (observed)", "halt", T(12, 0)),
+    D(2027, 9, 6): Day("Labor Day", "halt", T(12, 0)),
+    D(2027, 11, 25): Day("Thanksgiving Day", "halt", T(12, 0)),
+    D(2027, 11, 26): Day("Day after Thanksgiving", "early close", T(12, 15)),
+    D(2027, 12, 24): Day("Christmas Day (observed)", "closed"),
 }
 
 

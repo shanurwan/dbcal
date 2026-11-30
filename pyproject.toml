@@ -5,10 +5,10 @@ description = "Trading calendars keyed by Databento dataset code, checked agains
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-dependencies = ["pandas>=2.0"]
+dependencies = ["pandas>=2.0", "numpy"]
 
 [project.optional-dependencies]
-verify = ["databento>=0.91.0", "pandas_market_calendars"]
+verify = ["databento>=0.91.0", "pandas_market_calendars", "exchange_calendars"]
 test = ["pytest", "exchange_calendars"]
 
 [build-system]
