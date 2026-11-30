@@ -1,0 +1,746 @@
+{
+ "generated": "2026-11-30",
+ "GLBX.MDP3": {
+  "source": "status schema, ES.FUT parent (all ES outrights); statistics schema, ES.c.0 settlement prices",
+  "from": "2025-01-01",
+  "to": "2026-11-27",
+  "sessions_checked": 494,
+  "sessions_matched": 494,
+  "unexpected_windows": 0,
+  "trade_dates_checked": 477,
+  "trade_date_mismatches": 0,
+  "special_days_checked": [
+   {
+    "date": "2025-01-09",
+    "name": "National Day of Mourning (President Carter)",
+    "kind": "halt",
+    "time": "08:30"
+   },
+   {
+    "date": "2025-01-20",
+    "name": "Martin Luther King Jr. Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-02-17",
+    "name": "Washington's Birthday",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-04-18",
+    "name": "Good Friday",
+    "kind": "closed",
+    "time": ""
+   },
+   {
+    "date": "2025-05-26",
+    "name": "Memorial Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-06-19",
+    "name": "Juneteenth",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-07-03",
+    "name": "Day before Independence Day",
+    "kind": "early close",
+    "time": "12:15"
+   },
+   {
+    "date": "2025-07-04",
+    "name": "Independence Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-09-01",
+    "name": "Labor Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-11-27",
+    "name": "Thanksgiving Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2025-11-28",
+    "name": "Day after Thanksgiving",
+    "kind": "early close",
+    "time": "12:15"
+   },
+   {
+    "date": "2025-12-24",
+    "name": "Christmas Eve",
+    "kind": "early close",
+    "time": "12:15"
+   },
+   {
+    "date": "2025-12-25",
+    "name": "Christmas Day",
+    "kind": "closed",
+    "time": ""
+   },
+   {
+    "date": "2026-01-01",
+    "name": "New Year's Day",
+    "kind": "closed",
+    "time": ""
+   },
+   {
+    "date": "2026-01-19",
+    "name": "Martin Luther King Jr. Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-02-16",
+    "name": "Washington's Birthday",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-04-03",
+    "name": "Good Friday (US jobs report day)",
+    "kind": "halt",
+    "time": "08:15"
+   },
+   {
+    "date": "2026-05-25",
+    "name": "Memorial Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-06-19",
+    "name": "Juneteenth",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-07-03",
+    "name": "Independence Day (observed)",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-09-07",
+    "name": "Labor Day",
+    "kind": "halt",
+    "time": "12:00"
+   },
+   {
+    "date": "2026-11-26",
+    "name": "Thanksgiving Day",
+    "kind": "halt",
+    "time": "12:00"
+   }
+  ],
+  "interruptions": [
+   {
+    "halted": "2025-01-15T13:30:01Z",
+    "resumed": "2025-01-15T13:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-01-15"
+   },
+   {
+    "halted": "2025-02-12T13:30:01Z",
+    "resumed": "2025-02-12T13:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-02-12"
+   },
+   {
+    "halted": "2025-03-07T13:30:03Z",
+    "resumed": "2025-03-07T13:30:08Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-03-07"
+   },
+   {
+    "halted": "2025-03-12T12:30:01Z",
+    "resumed": "2025-03-12T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-03-12"
+   },
+   {
+    "halted": "2025-03-14T14:00:00Z",
+    "resumed": "2025-03-14T14:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-03-14"
+   },
+   {
+    "halted": "2025-04-02T20:41:45Z",
+    "resumed": "2025-04-02T20:43:45Z",
+    "minutes": 2.0,
+    "reason": "market event",
+    "trade_date": "2025-04-02"
+   },
+   {
+    "halted": "2025-04-02T20:43:45Z",
+    "resumed": "2025-04-02T20:43:50Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-02"
+   },
+   {
+    "halted": "2025-04-06T22:00:00Z",
+    "resumed": "2025-04-06T22:00:10Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-06T22:00:10Z",
+    "resumed": "2025-04-06T22:00:20Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-06T22:00:24Z",
+    "resumed": "2025-04-06T22:00:34Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-06T22:02:35Z",
+    "resumed": "2025-04-06T22:02:45Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-06T22:02:56Z",
+    "resumed": "2025-04-06T22:03:06Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-06T22:03:15Z",
+    "resumed": "2025-04-06T22:03:25Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-07"
+   },
+   {
+    "halted": "2025-04-08T11:37:18Z",
+    "resumed": "2025-04-08T11:37:28Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-08"
+   },
+   {
+    "halted": "2025-04-09T07:02:39Z",
+    "resumed": "2025-04-09T07:02:49Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-09"
+   },
+   {
+    "halted": "2025-04-09T07:02:49Z",
+    "resumed": "2025-04-09T07:02:59Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-09"
+   },
+   {
+    "halted": "2025-04-09T07:02:59Z",
+    "resumed": "2025-04-09T07:03:09Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-09"
+   },
+   {
+    "halted": "2025-04-09T07:03:11Z",
+    "resumed": "2025-04-09T07:03:21Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-09"
+   },
+   {
+    "halted": "2025-04-09T20:00:00Z",
+    "resumed": "2025-04-09T20:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-09"
+   },
+   {
+    "halted": "2025-04-10T12:30:01Z",
+    "resumed": "2025-04-10T12:30:11Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-10"
+   },
+   {
+    "halted": "2025-04-10T12:30:12Z",
+    "resumed": "2025-04-10T12:30:17Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-10"
+   },
+   {
+    "halted": "2025-04-11T12:30:01Z",
+    "resumed": "2025-04-11T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-11"
+   },
+   {
+    "halted": "2025-04-11T14:00:00Z",
+    "resumed": "2025-04-11T14:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-11"
+   },
+   {
+    "halted": "2025-04-13T22:00:04Z",
+    "resumed": "2025-04-13T22:00:14Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-04-14"
+   },
+   {
+    "halted": "2025-04-30T12:30:02Z",
+    "resumed": "2025-04-30T12:30:07Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-04-30"
+   },
+   {
+    "halted": "2025-05-01T14:00:00Z",
+    "resumed": "2025-05-01T14:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-05-01"
+   },
+   {
+    "halted": "2025-05-13T12:30:01Z",
+    "resumed": "2025-05-13T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-05-13"
+   },
+   {
+    "halted": "2025-06-05T12:49:25Z",
+    "resumed": "2025-06-05T12:49:30Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-06-05"
+   },
+   {
+    "halted": "2025-06-11T12:30:01Z",
+    "resumed": "2025-06-11T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-06-11"
+   },
+   {
+    "halted": "2025-08-05T14:00:00Z",
+    "resumed": "2025-08-05T14:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2025-08-05"
+   },
+   {
+    "halted": "2025-10-12T22:00:04Z",
+    "resumed": "2025-10-12T22:00:14Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2025-10-13"
+   },
+   {
+    "halted": "2025-11-28T02:44:27Z",
+    "resumed": "2025-11-28T13:30:00Z",
+    "minutes": 645.5,
+    "reason": "surveillance intervention",
+    "trade_date": "2025-11-28"
+   },
+   {
+    "halted": "2026-02-25T21:31:17Z",
+    "resumed": "2026-02-25T21:31:22Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-02-25"
+   },
+   {
+    "halted": "2026-03-23T11:05:18Z",
+    "resumed": "2026-03-23T11:05:28Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2026-03-23"
+   },
+   {
+    "halted": "2026-03-23T11:06:55Z",
+    "resumed": "2026-03-23T11:07:05Z",
+    "minutes": 0.2,
+    "reason": "market event",
+    "trade_date": "2026-03-23"
+   },
+   {
+    "halted": "2026-04-07T22:32:29Z",
+    "resumed": "2026-04-07T22:32:34Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-04-07T22:32:37Z",
+    "resumed": "2026-04-07T22:32:42Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-04-07T22:32:45Z",
+    "resumed": "2026-04-07T22:32:50Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-04-07T22:32:52Z",
+    "resumed": "2026-04-07T22:32:57Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-04-07T22:33:00Z",
+    "resumed": "2026-04-07T22:33:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-04-07T22:33:10Z",
+    "resumed": "2026-04-07T22:33:15Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-04-08"
+   },
+   {
+    "halted": "2026-06-10T12:30:01Z",
+    "resumed": "2026-06-10T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-06-10"
+   },
+   {
+    "halted": "2026-06-26T20:00:00Z",
+    "resumed": "2026-06-26T20:00:05Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-06-26"
+   },
+   {
+    "halted": "2026-08-05T15:18:07Z",
+    "resumed": "2026-08-05T15:18:12Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-08-05"
+   },
+   {
+    "halted": "2026-09-11T12:30:01Z",
+    "resumed": "2026-09-11T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-09-11"
+   },
+   {
+    "halted": "2026-09-24T04:03:39Z",
+    "resumed": "2026-09-24T04:03:44Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-09-24"
+   },
+   {
+    "halted": "2026-10-02T12:30:01Z",
+    "resumed": "2026-10-02T12:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-10-02"
+   },
+   {
+    "halted": "2026-11-10T13:30:01Z",
+    "resumed": "2026-11-10T13:30:06Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-11-10"
+   },
+   {
+    "halted": "2026-11-23T13:55:48Z",
+    "resumed": "2026-11-23T13:55:53Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-11-23"
+   },
+   {
+    "halted": "2026-11-25T14:31:20Z",
+    "resumed": "2026-11-25T14:31:25Z",
+    "minutes": 0.1,
+    "reason": "market event",
+    "trade_date": "2026-11-25"
+   }
+  ],
+  "prior_art": [
+   {
+    "date": "2025-01-09",
+    "theirs": "closed",
+    "data": "traded until 08:30 CT; trades count toward Fri 2025-01-10"
+   },
+   {
+    "date": "2025-01-20",
+    "theirs": "session dated 2025-01-20, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2025-01-21"
+   },
+   {
+    "date": "2025-02-17",
+    "theirs": "session dated 2025-02-17, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2025-02-18"
+   },
+   {
+    "date": "2025-05-26",
+    "theirs": "session dated 2025-05-26, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2025-05-27"
+   },
+   {
+    "date": "2025-06-19",
+    "theirs": "session dated 2025-06-19, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Fri 2025-06-20"
+   },
+   {
+    "date": "2025-07-03",
+    "theirs": "closes 12:00 CT",
+    "data": "status feed closes 12:15 CT"
+   },
+   {
+    "date": "2025-07-04",
+    "theirs": "session dated 2025-07-04, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Mon 2025-07-07"
+   },
+   {
+    "date": "2025-09-01",
+    "theirs": "session dated 2025-09-01, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2025-09-02"
+   },
+   {
+    "date": "2025-11-27",
+    "theirs": "session dated 2025-11-27, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Fri 2025-11-28"
+   },
+   {
+    "date": "2025-11-28",
+    "theirs": "closes 12:00 CT",
+    "data": "status feed closes 12:15 CT"
+   },
+   {
+    "date": "2025-12-24",
+    "theirs": "closes 12:00 CT",
+    "data": "status feed closes 12:15 CT"
+   },
+   {
+    "date": "2026-01-19",
+    "theirs": "session dated 2026-01-19, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2026-01-20"
+   },
+   {
+    "date": "2026-02-16",
+    "theirs": "session dated 2026-02-16, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2026-02-17"
+   },
+   {
+    "date": "2026-04-03",
+    "theirs": "session dated 2026-04-03, closes 08:15 CT",
+    "data": "no settlement price for this date; trades count toward Mon 2026-04-06"
+   },
+   {
+    "date": "2026-05-25",
+    "theirs": "session dated 2026-05-25, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2026-05-26"
+   },
+   {
+    "date": "2026-06-19",
+    "theirs": "session dated 2026-06-19, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Mon 2026-06-22"
+   },
+   {
+    "date": "2026-07-03",
+    "theirs": "session dated 2026-07-03, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Mon 2026-07-06"
+   },
+   {
+    "date": "2026-09-07",
+    "theirs": "session dated 2026-09-07, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Tue 2026-09-08"
+   },
+   {
+    "date": "2026-11-26",
+    "theirs": "session dated 2026-11-26, closes 12:00 CT",
+    "data": "no settlement price for this date; trades count toward Fri 2026-11-27"
+   }
+  ]
+ },
+ "XNAS.ITCH": {
+  "source": "status schema, AAPL",
+  "from": "2025-01-03",
+  "to": "2026-11-27",
+  "checks": 1022,
+  "matched": 1022,
+  "by_check": {
+   "close matches a session end": [
+    26,
+    26
+   ],
+   "early close event": [
+    4,
+    4
+   ],
+   "no pre-market (closed)": [
+    19,
+    19
+   ],
+   "no regular (closed)": [
+    19,
+    19
+   ],
+   "pre-market starts": [
+    477,
+    477
+   ],
+   "regular starts": [
+    477,
+    477
+   ]
+  },
+  "special_days_checked": [
+   {
+    "date": "2025-01-09",
+    "name": "National Day of Mourning (President Carter)",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-01-20",
+    "name": "Martin Luther King Jr. Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-02-17",
+    "name": "Washington's Birthday",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-04-18",
+    "name": "Good Friday",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-05-26",
+    "name": "Memorial Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-06-19",
+    "name": "Juneteenth",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-07-03",
+    "name": "Day before Independence Day",
+    "kind": "early close"
+   },
+   {
+    "date": "2025-07-04",
+    "name": "Independence Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-09-01",
+    "name": "Labor Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-11-27",
+    "name": "Thanksgiving Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2025-11-28",
+    "name": "Day after Thanksgiving",
+    "kind": "early close"
+   },
+   {
+    "date": "2025-12-24",
+    "name": "Christmas Eve",
+    "kind": "early close"
+   },
+   {
+    "date": "2025-12-25",
+    "name": "Christmas Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-01-01",
+    "name": "New Year's Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-01-19",
+    "name": "Martin Luther King Jr. Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-02-16",
+    "name": "Washington's Birthday",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-04-03",
+    "name": "Good Friday",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-05-25",
+    "name": "Memorial Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-06-19",
+    "name": "Juneteenth",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-07-03",
+    "name": "Independence Day (observed)",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-09-07",
+    "name": "Labor Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-11-26",
+    "name": "Thanksgiving Day",
+    "kind": "closed"
+   },
+   {
+    "date": "2026-11-27",
+    "name": "Day after Thanksgiving",
+    "kind": "early close"
+   }
+  ]
+ }
+}
